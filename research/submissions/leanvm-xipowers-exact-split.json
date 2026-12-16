@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM xiPowers exact split: constraint powers xi^i, form powers xi^nc..xi^(nc+2), lengths nc and 3",
+  "claim": "Exact specification of the leanVM table-sumcheck xi power split xiPowers (Statement/Prover/Table.lean, LeanVM@b813e679): with nc = (tables.map Table.nConstraints).sum, the constraint powers have length nc and entry i is exactly xi^i for i < nc (default 0 past the end); the form powers are exactly the three values [xi^nc, xi^(nc+1), xi^(nc+2)], one per bus side since nTrees = 3; and concatenating the two parts recovers the full list powers xi (nc + 3) that the verifier's tablePhase (Statement/Verifier/Lib.lean) splits at the same point. This pins the prover/verifier agreement on which xi powers weight constraints versus bus forms.",
+  "novelty": "No open or merged contribution characterizes xiPowers or xiCount: live search on 2026-12-16 of open PR titles, merged submission slugs, and full-text PR search for xiPowers/xiCount/committedSizeOf in MuncleUscles/verified-ethereum found zero hits for xiPowers/xiCount, while neighbours tableColumnClaims (open), Form.evaluate algebra (merged), and the batching lambdaPowers taxonomy (closed) are separately claimed. The exact entry-wise split, the explicit three form powers, and the concatenation identity as a single specification are new.",
+  "prior_art": [
+    {
+      "reference": "leanEthereum/leanVM@b813e679 formal/Statement/Prover/Table.lean lines 138-144",
+      "relationship": "Defines xiCount and xiPowers; this result proves their exact split specification without changing the definitions."
+    },
+    {
+      "reference": "leanEthereum/leanVM@b813e679 formal/Statement/Verifier/Lib.lean tablePhase lines 40-50",
+      "relationship": "The verifier independently splits powers xi (nConstraints + nTrees) at nConstraints; this result shows the prover's xiPowers is exactly that split with explicit entries."
+    },
+    {
+      "reference": "MuncleUscles/verified-ethereum PR #1403 (duplexInput exact, credited)",
+      "relationship": "Same tiny Statement exact-law pattern and artifact shape; disjoint function, module, and statement."
+    }
+  ],
+  "research_direction": "leanVM table sumcheck conformance: exact prover/verifier agreement on the xi power split.",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [],
+    "discovery_basis": "Searched track open PR titles, merged submission slugs, and full-text PR search for xiPowers, xiCount, tableColumnClaims, Form.evaluate on 2026-12-16 via gh; xiPowers/xiCount had zero hits. Read the pinned Table.lean, Multilinear.lean powers definitions and proved the specification directly."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-xipowers-exact-split.json",
+    "reproduce": "Compile the artifact source with Lean 4.36.0 against Statement.Prover.Table (LeanVM@b813e679); exit code 0 and #print axioms Contribution.result lists only propext, Classical.choice, Quot.sound. Or run pnp check research/submissions/leanvm-xipowers-exact-split.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6753dba61e6b09d79a3a7fe4ec54b4faee0b9094",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the unclaimed xiPowers target after open/closed PR title, merged-slug and full-text deduplication; stated the exact split specification and wrote the Lean proof, verifying the identical proof script locally against a core-Lean mock of powers/powersFrom/xiPowers (axioms propext, Quot.sound)."
+  },
+  "limitations": "Characterizes only the xi power list split, not the table sumcheck rounds, constraint/form polynomials, or bus balance built on it. nc is left as (tables.map Table.nConstraints).sum rather than a numeral, so the statement tracks the pinned tables definition. Does not by itself prove sumcheck soundness."
+}
