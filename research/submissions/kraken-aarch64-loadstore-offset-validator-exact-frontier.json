@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64 load/store offset validator exact frontier: scaled/unscaled union, width-independent, overlap and scale-0 degeneration (formal)",
+  "claim": "Exact acceptance frontier for Kraken.AArch64.Parser.checkLoadStoreOffset (Kraken@6930e39c, Kraken/AArch64/Parser/Elab.lean), the validator elabScaledOffset runs on every concrete [Xn, #imm] load/store offset before choosing the scaled or unscaled encoding, theorem Contribution.result. For every register width w, Int64 offset imm, allowUnscaled flag and scale: acceptance holds iff the offset is a scaled offset (0 <= imm <= 4095*scale and imm % scale = 0) or an allowed unscaled offset (-256 <= imm <= 255); the width parameter w does not occur in the validator body, so at fixed scale the W32 and W64 validators are identical functions (width enters only through the default scale := w.bytes, which elabScaledOffset overrides with op.evalSizes); the two encodings overlap exactly on [0,255] at multiples of scale, the region where elabScaledOffset's choice v < 0 || v % scale != 0 selects the scaled form; at degenerate scale 0 the scaled branch accepts only imm = 0; and the scale-8 endpoints are sharp: 32760 = 4095*8 accepted, 32768 rejected, -256 accepted unscaled, 257 and -257 rejected.",
+  "novelty": "Rechecked live 2026-12-22: 604 open PR titles, research tree 1838 paths, full-text PR search 0 hits for checkLoadStoreOffset and 0 for elabScaledOffset (all states), slug grep for loadstoreoffset/scaled-offset 0. Neighbours are different symbols and mechanisms: #4173 getMovShift/getMemExtendAmount/checkBitfieldBounds (encoding amounts, closed), open branch-reach validators, #3574/#4191 checkLogicalImmediate. No prior contribution states this validator's acceptance set, its width-independence fiber, the scaled/unscaled overlap, or the scale-0 degeneration.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Parser/Elab.lean",
+      "relationship": "Pinned checkLoadStoreOffset definition (lines 161-172) and its sole caller elabScaledOffset, which passes scale explicitly from op.evalSizes and selects the unscaled encoding iff v < 0 || v % scale != 0."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4173",
+      "relationship": "Closed encoding-amounts frontier (getMovShift/getMemExtendAmount); different symbols, no load/store offset validator acceptance set."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/4160",
+      "relationship": "Credited Kraken exact-frontier bundle shape (MOVSX/MOVZX width square); this submission applies the same bundle discipline to an untouched parser validator symbol."
+    }
+  ],
+  "research_direction": "Kraken AArch64 parser conformance: exact acceptance sets of immediate-offset validators feeding encoding selection.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Parser/Elab.lean",
+        "title": "Pinned source",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Pinned checkLoadStoreOffset and elabScaledOffset definitions proved about; no upstream theorem states this frontier.",
+        "priority_evidence": "File at commit 6930e39c710ac5e5307612e985f97520858023ab, checked 2026-12-22."
+      }
+    ],
+    "discovery_basis": "Read pinned Kraken.AArch64.Parser checkLoadStoreOffset: the width parameter w occurs only in the default scale := w.bytes, never in the body, and elabScaledOffset overrides scale from op.evalSizes, so acceptance is a pure scaled/unscaled union in (imm, allowUnscaled, scale) with an exact overlap region and a degenerate scale-0 branch. Checked by dedup sweep recorded in novelty (604 open titles, 1838 research paths, PR search checkLoadStoreOffset/elabScaledOffset = 0, 2026-12-22)."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-loadstore-offset-validator-exact-frontier.json",
+    "reproduce": "pnp check research/submissions/kraken-aarch64-loadstore-offset-validator-exact-frontier.json --lean with track-pinned tools (Policy v7 89c69349, leanVM@ce9d18fe2679, Kraken@6930e39c, Lean 4.36.0). Locally the exact artifact source was compiled against verbatim pinned MemWidth/RegWidth/checkLoadStoreOffset definitions with lean --trust=0 -DwarningAsError=true, exit 0, axioms [propext, Classical.choice, Quot.sound], also inside a wrapper namespace; simp/omega/decide automation probes on the full statement all fail."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6753dba61e6b09d79a3a7fe4ec54b4faee0b9094",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected checkLoadStoreOffset after open-title, merged-slug and full-text deduplication across Kraken, Spec/Security and Bridge/Elf territories (extractX64LabelAddend was discarded: closed #3787 already touched it); stated the exact union/overlap/width-fiber/scale-0 frontier and proved it in Lean 4.36 against verbatim pinned definitions."
+  },
+  "limitations": "For the intended scales {1,2,4,8} this is an exact-frontier/conformance result, not a hardware defect: no wrongly-accepted encodable offset is exhibited. The width-independence and scale-0 facts matter only because elabScaledOffset supplies scale explicitly, so a future caller passing a non-encoding scale or relying on w to constrain offsets would silently get this acceptance set. Statement uses only baseline symbols, no candidate definitions, no match/if-let."
+}
