@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM CostMachine output limb amplification exact frontier: size 200002 and budget 100001 emit 10000100000 output limbs (formal)",
+  "claim": "Exact output-limb amplification frontier for the pinned Wave 2 leanVM@ce9d18fe2679 cost machine (Security.CostMachine: LeanVM.CostMachine.output, Program.size, maxProgramSize, limbs, Instruction.const/output), theorem Contribution.result. For every m k with m+k+2 <= 2^20, the program const 0 (2^(64*m)) followed by k copies of output 0 has Program.size exactly m+k+2, CostMachine.output at budget k+1 on empty input accepts with exactly k copies of 2^(64*m), and the emitted numbers total exactly k*(m+1) 64-bit limbs. Hence a supported top-level entry point (CostMachine.output, the entry whose budget gives KnowledgeSoundness (extractorComputedBy P) and GuestKnowledgeSoundness their meaning) admits a concrete witness inside both gates: program.size 200002 <= maxProgramSize 2^20 and budget 100001 paying every step, yet the output carries 100000*100001 = 10000100000 limbs, more than 10000 times budget+program.size (300003). The defect is in the price model the file documents as what a 64-bit machine pays counted in limbs: const loads an (m+1)-limb constant and each output step emits an (m+1)-limb number, but both steps are priced 1 (the any-other-step clause), so one stored constant is re-emitted at unit price per copy and the limb volume leaving the machine is unbounded relative to the budget that is supposed to bound extractor work.",
+  "novelty": "Rechecked live 2026-12-21: 632 open PR titles, research tree 1714 paths / 852 submission slugs (not truncated), full-text PR search 0 for the exact slug, 0 for output limb amplification, 0 for limb amplification; CostMachine.output returned open #2571 fuel conformance and closed #548 batch soundness. CostMachine slugs in research are only carryless-gf2/carryless-spec/shift-price. Nearest open neighbours: #3919 flat-io limb throughput echoes an input-supplied value within budget 3 (limbs enter through the input encoding; no generation from empty input and no ratio against budget+size), #4050 limbs strata classification, #2532 output-budget monotonicity/least-budget/oversize, #2008 exact step costs including output price 1 -- none states the empty-input amplification frontier size m+k+2, budget k+1, emitted limbs exactly k*(m+1), or the 10000x witness inside maxProgramSize. The CostMachine.lean file is byte-identical between leanVM@1dc254984ed1 and the live pin ce9d18fe2679 (sha256 8b23130c...), so the statement is about the live pinned definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Security/CostMachine.lean",
+      "relationship": "Pinned limbs/carryless/Op/Instruction/State/step/run/Program.size/maxProgramSize/output definitions proved about, and the documented price model (a step costs what a 64-bit machine pays counted in limbs; any other step 1) whose const/output clause the amplification witness exercises. The file states no bound on emitted output limbs."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2008",
+      "relationship": "Open exact step-cost classification for the same machine, including output price 1; it does not compose const+repeated output into an emitted-limb total or compare it with budget+program.size."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/2532",
+      "relationship": "Open output-budget frontier on the old Statement pin (monotone acceptance, least budget, oversize none); different root defect, no limb-volume statement."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/3919",
+      "relationship": "Open flat input/output limb-throughput result: an echo program outputs an input-supplied value of arbitrarily many limbs within budget 3, contrasting const rejection at maxProgramSize limbs. Different statement: the limbs there are supplied by the input encoding, while this result generates k*(m+1) emitted limbs from empty input with program size m+k+2 and budget k+1, i.e. amplification relative to budget+program.size inside both entry gates."
+    }
+  ],
+  "research_direction": "Security/CostMachine budget-model conformance: exact emitted output-limb volume versus budget and program size.",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/ce9d18fe2679781bd3e575182234dc4372b176ea/formal/Security/CostMachine.lean",
+        "title": "Pinned source",
+        "authors": [
+          "leanVM contributors"
+        ],
+        "relationship": "Pinned CostMachine definitions and price-model documentation proved about.",
+        "priority_evidence": "Live pinned commit ce9d18fe2679781bd3e575182234dc4372b176ea (Policy v7, policy sha256 89c69349...) predates this submission; formal/Security/CostMachine.lean is byte-identical to the previous pin 1dc254984ed1 (sha256 8b23130ccce00400934c47ea289cfd4ecaff6600517e0f659be607b78dd4a609); definitions read verbatim from the pinned source, rechecked 2026-12-21."
+      }
+    ],
+    "discovery_basis": "Searched open PR titles (632 open on 2026-12-21 recheck), merged submission slugs (852) and full-text PR search across Elf64/Bridge, Spec/Security and RustcIngest/Kraken territories; CostMachine.output had only fuel/budget-monotonicity neighbours plus the input-echo throughput #3919. The witness was found by reading the documented limb price model against the step prices: const and output are priced 1 regardless of the limbs of the number loaded or emitted, so repeating output amplifies emitted limbs linearly in both the constant's limb count and the repetition count while size and budget grow only additively, with empty input."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-costmachine-output-limb-amplification-frontier.json",
+    "reproduce": "pnp check research/submissions/leanvm-costmachine-output-limb-amplification-frontier.json --lean with track-pinned tools (Policy v7, leanVM@ce9d18fe2679, Kraken@6930e39c). Imports: Security.CostMachine. Selected theorem Contribution.result. The identical proof script was compiled locally with Lean 4.36.0 (--trust=0, -DwarningAsError=true) against a core-Lean mock whose LeanVM.CostMachine definitions (namespace through output) are copied character-for-character from the pinned source (file byte-identical across the 1dc25498 -> ce9d18fe pin change), also compiled inside a wrapper namespace simulating the isolated verifier, with axioms exactly propext, Classical.choice and Quot.sound and no sorry/native_decide/decide; a raw simp [output, run, Program.size, limbs] automation attempt on the statement leaves unsolved goals. Hosted verification is the first compile against the pinned Security library itself."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6753dba61e6b09d79a3a7fe4ec54b4faee0b9094",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected the CostMachine output-limb amplification target after open-title, merged-slug and full-text deduplication across the Elf64/Bridge, Spec/Security and RustcIngest/Kraken territories; designed the exact parametric frontier (size m+k+2, budget k+1, emitted limbs k*(m+1)) and the 10000x concrete witness inside maxProgramSize; wrote the Lean proof by induction on the output repetitions and verified the identical proof script locally against a core-Lean mock with verbatim pinned definitions. Work done by an AI coding agent operated by the account holder."
+  },
+  "limitations": "This is a budget-model defect, not a soundness break: it does not show an extractor or decoder accepting a false statement, and the end-statement budgets carry large slack while encoded extractor outputs are lane-bounded. The claim is exactly that emitted output-limb volume is not bounded by any constant multiple of budget+program.size within maxProgramSize, contrary to the documented 64-bit limb price model; whether the maintainers intend output/const at unit price as an idealization is for the jury, and the parametric frontier is stated so the ratio can be read at any m and k."
+}
