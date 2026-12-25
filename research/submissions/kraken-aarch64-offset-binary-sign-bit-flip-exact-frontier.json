@@ -1,0 +1,63 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "Kraken AArch64 offset-binary sign-bit-flip exact frontier: enc toNat is toInt+2^63, unsigned order is signed order, decode involution (formal)",
+  "claim": "At pinned Kraken 6930e39c, Operation.interp has an exact offset-binary (excess-2^63) encoding frontier quantified over all Labels/MachineData/span/continuations and words a=X1, b=X2, where enc x = x ^^^ 0x8000000000000000: (1) movz x4,#0x8000,lsl #48; eor x5,x1,x4; eor x6,x2,x4; subs xzr,x5,x6; csinc x0,xzr,xzr,cs leaves enc a in X5 and enc b in X6 with (enc a).toNat = (a.toInt+9223372036854775808).toNat and likewise for b, leaves 1 in X0 iff a.toInt < b.toInt and 0 iff b.toInt <= a.toInt, with final carry iff b.toInt <= a.toInt; (2) movz x4,#0x8000,lsl #48; eor x5,x1,x4; eor x0,x5,x4 leaves enc a in X5 and restores a in X0 (decode is the same flip), with enc a = 0 iff a.toInt = -9223372036854775808 and enc a = 0xFFFFFFFFFFFFFFFF iff a.toInt = 9223372036854775807, status unchanged. Data memory is preserved in both sequences. This is the order-preserving signed-to-unsigned encoding contract that radix-sort key transforms and signed comparisons via unsigned compare verified over Kraken AArch64 rely on.",
+  "novelty": "Rechecked live 2026-12-25 with separate per-term gh search prs on MuncleUscles/verified-ethereum (all states): 'offset binary', 'sign bit flip', 'order isomorphism', 'biased representation', 'radix sort', 'signed compare kraken', 'csinc signed' and 'movz eor frontier' all return no Kraken idiom PR; slug kraken-aarch64-offset-binary-sign-bit-flip-exact-frontier is absent from research (404). Nearest neighbours are distinct: closed #4687/#4686 compare-select flag-selection frontiers characterize SUBS flags feeding CSEL/CSINC/CSINV/CSNEG, not an order-preserving encoding or its toNat=toInt+2^63 law; merged #5178 signed median uses LT ordering of three values, no encoding; merged #5146 interval bounds-check rebases unsigned intervals, no signed/unsigned crossing. No prior entry proves the offset-binary encoding law, its endpoint classification, or the decode involution through Operation.interp.",
+  "prior_art": [
+    {
+      "reference": "Arm ARM DDI0487 C6.2 MOVZ, EOR (shifted register), SUBS (shifted register) and CSINC",
+      "relationship": "Normative instruction semantics composed exactly into the offset-binary encoding contract; the encoding law itself is proved here through the pinned Kraken model."
+    },
+    {
+      "reference": "Kraken.AArch64.Semantics Operation.interp MOVZ/EOR_s/SUBS_s/CSINC arms and StatusFlags.subs at Kraken 6930e39c",
+      "relationship": "Pinned implementation anchored in the root statement; all classification conjuncts are about its exact state transition."
+    },
+    {
+      "reference": "verified-ethereum merged PR #5146 Kraken AArch64 unsigned interval bounds-check exact frontier",
+      "relationship": "Same two-component quantified Operation.interp frontier shape and register discipline; different idiom (unsigned interval rebase, no sign-bit flip, no toInt law)."
+    },
+    {
+      "reference": "verified-ethereum closed PR #4687 compare-select frontier (SUBS flags to CSEL/CSINC/CSINV/CSNEG selection)",
+      "relationship": "Flag-selection characterization only; does not state an order-preserving encoding, endpoint values, or decode involution."
+    }
+  ],
+  "research_direction": "verified-ethereum Kraken AArch64 semantics exact frontier: offset-binary sign-bit-flip encoding consumer contract",
+  "provenance": {
+    "mode": "discovery",
+    "sources": [
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Semantics.lean",
+        "title": "Pinned Kraken AArch64 semantics",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Operation.interp MOVZ/EOR_s/SUBS_s/CSINC arms and StatusFlags.subs define the exact transitions classified here.",
+        "priority_evidence": "File at commit 6930e39c710ac5e5307612e985f97520858023ab, checked 2026-12-25."
+      },
+      {
+        "reference": "https://github.com/kevaundray/kraken/blob/6930e39c710ac5e5307612e985f97520858023ab/Kraken/AArch64/Syntax.lean",
+        "title": "Pinned Kraken AArch64 syntax",
+        "authors": [
+          "Kraken contributors"
+        ],
+        "relationship": "Operation constructors MOVZ/EOR_s/SUBS_s/CSINC and MovShift.LSL48 used in the statement.",
+        "priority_evidence": "File at commit 6930e39c710ac5e5307612e985f97520858023ab, checked 2026-12-25."
+      }
+    ],
+    "discovery_basis": "Two-direction idiom scout on 2026-12-25 after verified #5195 closed 0 on merit (duplicate-label family saturated): AArch64 scout ranked offset-binary sign-bit-flip first after ~90 per-term novelty searches and a research-slug census; x64 average add/rcr was the runner-up. Re-verified novelty per term immediately before building (offset binary / sign bit flip / order isomorphism / biased representation / radix sort / signed compare kraken all empty, slug 404), then proved the encoding law (enc a).toNat = (a.toInt+2^63).toNat via Nat xor div/mod-by-2^63 decomposition and composed it with the SUBS carry classification through the real pinned Kraken semantics."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/kraken-aarch64-offset-binary-sign-bit-flip-exact-frontier.json",
+    "reproduce": "pnp check research/submissions/kraken-aarch64-offset-binary-sign-bit-flip-exact-frontier.json (imports Kraken.AArch64.Semantics at Kraken@6930e39c, Lean 4.36.0). Locally the exact artifact source compiled against a real pinned Kraken checkout under Lean 4.36.0 (--trust=0, warnings as errors), axioms exactly propext/Classical.choice/Quot.sound, and again inside a closed wrapper namespace; simp/decide/omega probes on the full quantified statement all fail."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x6753dba61e6b09d79a3a7fe4ec54b4faee0b9094",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Selected offset-binary sign-bit-flip encoding after two-direction idiom scouting and per-term live deduplication; proved the encoding law (enc a).toNat=(a.toInt+2^63).toNat, endpoint classification, signed-order materialization with carry iff, and decode involution as two quantified Operation.interp components; compiled exact source against real pinned Kraken, checked axioms, wrapper namespace and automation probes before submitting."
+  },
+  "limitations": "Kernel-checked part is the Operation.interp MOVZ/EOR_s/SUBS_s/CSINC classification at W64 above. Radix-sort/signed-compare consumer wording is the documented use of offset binary stated in the claim, not a separate formalization of a sorting network. No claim is made about W32 encoding or about parser acceptance of the assembly text."
+}
